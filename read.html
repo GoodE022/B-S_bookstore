@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="X-UA-Compatible" content="ie=edge">
+    <title>试读</title>
+    <meta name="keywords" content="网上书店，计算机，前端技术">
+    <meta name="description" content="叮叮书店是销售信息技术及相关图书的垂直网站">
+    <meta name="robots" content="index,follow">
+    <link rel="icon" href="images/favicon.ico">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!--顶部广告-->
+    <!--class="center"用于将元素居中-->
+    <div id="top-advert" class="center">
+        <a href="#"><img src="images/top-advert.jpg" alt="顶部广告"></a>
+    </div>
+    <!--id="sticky"用于固定顶部广告-->
+    <div id="sticky">
+        <!--class="full-width"用于元素整个屏幕宽度加背景颜色-->
+        <div class="full-width" id="top">
+            <!--页眉-->
+            <header id="page-top" class="center">
+                <!--网站logo-->
+                <div id="logo">
+                    <a href="index.html"><img src="images/logo.png" alt="叮叮书店"></a>
+                </div>
+                <!--站内搜索-->
+                <div id="search">
+                    <form action="index.html" method="get">
+                        <input type="search" name="keyword" placeholder="站内搜索"><input type="submit" value="搜索">
+                    </form>
+                </div>
+                <!--购物车-->
+                <div id="cart">
+                    <ul>
+                        <li id="cart-position">
+                            <!--购物车图标-->
+                            <a href="cart.html" class="cart-head">
+                                <span class="icon-cart"></span><sup>2</sup></a>
+                            <!--购物车下拉列表，当指向购物车显示-->
+                            <ul id="dropdown-cart">
+                                <li>
+                                    <div class="cart-thumb">
+                                        <a href="#"><img src="images/new2.jpg" alt="Kubernetes权威指南"></a>
+                                    </div>
+                                    <div class="cart-title">Kubernetes权威指南<br><span>84.60 x 1</span>
+                                    </div>
+                                </li>
+                                <li>
+                                    <div class="cart-thumb">
+                                        <a href="#"><img src="images/recommend3.jpg" alt="Spring boot开发实战"></a>
+                                    </div>
+                                    <div class="cart-title">Spring boot开发实战<br><span>29.9 x 1</span>
+                                    </div>
+                                </li>
+                                <li id="btn-cart"><a href="cart.html">去购物车</a></li>
+                            </ul>
+                        </li>
+                    </ul>
+                </div>
+            </header>
+        </div>
+        <!--导航菜单-->
+        <div class="full-width" id="nav-band">
+            <nav class="center">
+                <ul>
+                    <li><a href="index.html">首页</a></li>
+                    <li><a href="category.html">图书分类</a>
+                        <ul>
+                            <li><a href="#">编程语言</a></li>
+                            <li><a href="#">大数据</a></li>
+                            <li><a href="#">人工智能</a></li>
+                            <li><a href="#">网页制作</a></li>
+                            <li><a href="#">图形图像</a></li>
+                        </ul>
+                    </li>
+                    <li><a href="ebook.html">电子书</a></li>
+                    <li><a href="contact.html">客户服务</a></li>
+                    <li><a href="about.html">关于我们</a></li>
+                </ul>
+            </nav>
+        </div>
+    </div>
+    <!--内容-->
+    <main class="center">
+        <!--面包屑导航-->
+        <section class="crumb-nav">您现在的位置：<a href="index.html">首页</a> &gt; 详细内容 &gt; 试读</section>
+        <!--主要内容-->
+        <div id="main-content">
+            <!--左边内容-->
+            <div id="main-content-left">
+                <h3>前 言</h3>
+                <p>本书基于Web标准和响应式Web设计思想深入浅出地介绍了Web前端设计技术的基础知识，对Web体系结构、HTML5、CSS3、ES6和网站制作流程进行了详细的讲解，涵盖HTML5、CSS3和ES6最新内容，并以实战驱动知识点，以案例贯穿实战。内容翔实，结构合理，语言精炼，表达简明，实用性强，易于自学。</p>
+            </div>
+            <!--右边边栏-->
+            <aside>
+                <section id="read-book">
+                    <h4>《Web前端设计从入门到实战——HTML5、CSS3、ES6项目案例开发》</h4>
+                    <div class="read-author">作者：张树明</div>
+                    <h4>试读目录</h4>
+                    <ul>
+                        <li>第18章 ECMAScript面向对象编程</li>
+                        <li>18.5 类</li>
+                        <li>18.6 模块</li>
+                    </ul>
+                </section>
+            </aside>
+        </div>
+    </main>
+    <div class="full-width" id="footer-band">
+        <!--页脚-->
+        <footer class="center">
+            <!--购物指南-->
+            <div class="col">
+                <h4>购物指南</h4>
+                <ul>
+                    <li><a href="#">购物流程</a></li>
+                    <li><a href="#">会员介绍</a></li>
+                    <li><a href="#">联系客服</a></li>
+                </ul>
+            </div>
+            <!--配送方式-->
+            <div class="col">
+                <h4>配送方式</h4>
+                <ul>
+                    <li><a href="#">上门自提</a></li>
+                    <li><a href="#">限时达</a></li>
+                </ul>
+            </div>
+            <!--支付方式-->
+            <div class="col">
+                <h4>支付方式</h4>
+                <ul>
+                    <li><a href="#">货到付款</a></li>
+                    <li><a href="#">在线支付</a></li>
+                </ul>
+            </div>
+            <!--售后服务-->
+            <div class="col">
+                <h4>售后服务</h4>
+                <ul>
+                    <li><a href="#">售后政策</a></li>
+                    <li><a href="#">价格保护</a></li>
+                </ul>
+            </div>
+        </footer>
+    </div>
+    <!--版权信息-->
+    <div id="copyright" class="center">
+        <div>Copyright &copy;2020-2028 <a href="index.html">叮叮书店</a> 版权所有 | 京ICP证000001号音像制品经营许可证
+            <a href="http://jigsaw.w3.org/css-validator/check/referer">
+                <img src="images/vcss.gif" alt="Valid CSS">
+            </a>
+        </div>
+        <address>通讯地址：清华大学学研大厦A座
+            电话：（010）00000000
+            网管信箱：netadmin@tup.tsinghua.edu.cn</address>
+    </div>
+</body>
+</html>

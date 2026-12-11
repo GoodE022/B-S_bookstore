@@ -1,0 +1,1586 @@
+/* =====================================================================
+   叮叮书店 全站样式表 style.css
+   分层结构：
+     0. 变量与基础重置
+     1. 公共层：通栏、居中容器、顶部广告、头部、导航、页脚、版权
+     2. 分类页（category.html）：面包屑、工具条、商品条目、分页、最近浏览、筛选侧栏
+     3. 首页（index.html）：内容顶部网格、主要内容弹性分栏、右侧边栏
+     4. 首页外观层（教材 1.6 节）：文本、页眉黏性、搜索与导航配色、区块底色、徽标与圆点
+     5. 伪类与伪元素层（教材 12.5 节）：图标内容码、超链接伪类、购物车按钮、畅销榜计数器与悬停展开
+     6. 变换、过渡与响应式层（教材 13.4—13.5 节）：页眉购物车下拉、背景与阴影过渡、封面翻转动画、断点 720/360/320
+     7. 模板与子页面（教材 14.2—14.3 节）：面包屑导航、图书分类、电子书、
+        客户服务、关于我们、详细内容、购物车、试读页
+     8. JavaScript 特效配套样式：分享条、购物车数量增减、留言提示
+   宽度基准：内容容器 1440px 居中，页面最小宽度 1440px（满足 1440—1920px 要求）
+   ===================================================================== */
+
+/* ---------- 0. 变量与基础重置 ---------- */
+/* 取值来自教材 1.6 节首页外观样式，并与课程首页效果图逐点取样核对一致 */
+:root {
+    --green-main: #a3d65d;   /* hsl(85,60%,60%) 通栏底色：头部带、页脚带 */
+    --green-bright: #8bc638; /* hsl(85,55%,50%) 强调绿：选中导航、按钮、序号圆点 */
+    --green-deep: #24754d;   /* hsl(150,40%,30%) 深绿：新书徽标、按钮悬停 */
+    --green-pale: #e9fad0;   /* hsl(85,80%,90%) 导航条底色 */
+    --green-line: #cce6a5;   /* 分隔线、边框 */
+    --green-bar: #a3c892;    /* 编辑推荐条 */
+    --ink: #265940;          /* hsl(150,40%,25%) 正文与标题墨绿 */
+    --ink-weak: #6b7f74;     /* 次要文字 */
+    --panel: hsla(85, 60%, 60%, .1); /* 首页各区块的半透明绿底 */
+    --red: hsl(0, 100%, 50%);        /* 促销徽标、新人福利/VIP 会员 */
+    --page-bg: #ffffff;      /* 页面底色（效果图为纯白，靠半透明绿底区分区块） */
+    --card-bg: #ffffff;      /* 卡片底色 */
+    --gold: #f9b015;         /* 星级评分 */
+    --radius: 6px;
+    --shadow: 0 2px 10px rgba(47, 83, 69, .08);
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    min-width: 1440px;
+    background-color: var(--page-bg);
+    color: var(--ink);
+    font-family: "Microsoft YaHei", "PingFang SC", "Helvetica Neue", Arial, sans-serif;
+    font-size: 14px;
+    line-height: 1.7;
+}
+
+ul, ol { list-style: none; }
+
+a {
+    color: var(--ink);
+    text-decoration: none;
+    transition: color .25s ease;
+}
+
+/* 通用超链接伪类统一放在第 5 层伪类层，公共层只留链接的默认色与过渡 */
+
+img {
+    display: block;
+    border: 0;
+}
+
+/* ---------- 1. 公共层 ---------- */
+
+/* 1.1 通栏（背景铺满屏幕）与居中容器（内容固定 1440px） */
+.full-width { width: 100%; }
+
+.center {
+    width: 1440px;
+    margin-left: auto;
+    margin-right: auto;
+}
+
+/* 1.2 顶部广告条 */
+#top-advert { padding: 10px 0 0; }
+
+#top-advert img {
+    width: 100%;
+    height: 240px;
+    border-radius: var(--radius);
+}
+
+/* 1.3 头部：logo + 站内搜索 + 购物车（首页用 #top，分类页用 #header-band） */
+#header-band,
+#top {
+    background-color: var(--green-main);
+    margin-top: 12px;
+}
+
+#page-top {
+    display: flex;
+    align-items: center;
+    height: 100px;
+}
+
+#logo { width: 300px; }
+
+#logo img {
+    width: 260px;
+    height: 100px;
+}
+
+#search { flex: 1; }
+
+#search form { display: flex; }
+
+#search input[type="search"] {
+    width: 700px;
+    height: 40px;
+    padding: 0 14px;
+    border: 0;
+    border-radius: var(--radius) 0 0 var(--radius);
+    font-size: 14px;
+    color: var(--ink);
+    outline: none;
+}
+
+#search input[type="submit"] {
+    width: 90px;
+    height: 40px;
+    border: 0;
+    border-radius: 0 var(--radius) var(--radius) 0;
+    background-color: #d6da61;
+    color: #5a5f18;
+    font-size: 15px;
+    cursor: pointer;
+    transition: background-color .25s ease;
+}
+
+#search input[type="submit"]:hover { background-color: var(--green-bright); color: #fff; }
+
+/* 购物车（含悬停下拉）：这里是首页与分类页共用的基础卡片，
+   首页页眉在第 6 层按教材 13.4.1 另有一套取值，只作用于 #cart-position */
+#cart {
+    position: relative;
+    width: 220px;
+    text-align: right;
+}
+
+#cart .cart-head {
+    display: inline-block;
+    padding: 6px 14px;
+    border-radius: var(--radius);
+    color: var(--ink);
+    font-size: 15px;
+    transition: background-color .25s ease;
+}
+
+#cart .cart-head:hover { background-color: var(--green-bright); color: #fff; }
+
+#cart sup {
+    margin-left: 4px;
+    padding: 1px 6px;
+    border-radius: 10px;
+    background-color: #fff;
+    color: var(--red);
+    font-size: 12px;
+    line-height: 1.4;
+}
+
+#dropdown-cart {
+    display: none;
+    position: absolute;
+    top: 46px;
+    right: 0;
+    z-index: 30;
+    width: 300px;
+    padding: 10px;
+    border-radius: var(--radius);
+    background-color: #fff;
+    box-shadow: var(--shadow);
+    text-align: left;
+}
+
+#cart:hover #dropdown-cart { display: block; }
+
+/* 首页头部用图标表示购物车，分类页直接用文字 */
+#cart .icon-cart { font-size: 20px; }
+
+#dropdown-cart li {
+    display: flex;
+    align-items: center;
+    padding: 8px 0;
+    border-bottom: 1px dashed var(--green-line);
+}
+
+#dropdown-cart .cart-thumb img {
+    width: 50px;
+    height: 50px;
+    border-radius: 4px;
+    object-fit: cover;
+}
+
+#dropdown-cart .cart-title { margin-left: 10px; font-size: 13px; }
+#dropdown-cart .cart-title span { color: var(--ink-weak); }
+
+#dropdown-cart li a { color: var(--green-bright); }
+
+/* 1.4 导航条：五项等分，选中项亮绿（首页与分类页共用 nav.center） */
+#nav-band { background-color: var(--green-pale); }
+
+nav.center > ul { display: flex; }
+
+nav.center > ul > li {
+    position: relative;
+    flex: 1;
+    text-align: center;
+}
+
+nav.center > ul > li > a {
+    display: block;
+    height: 48px;
+    line-height: 48px;
+    font-size: 16px;
+    /* 背景色的过渡时长按教材 13.4.2 移到第 6 层 nav ul a 统一定义 */
+}
+
+nav.center > ul > li > a:hover,
+nav.center > ul > li > a.current {
+    background-color: var(--green-bright);
+    color: #fff;
+}
+
+/* 二级下拉菜单 */
+nav.center li > ul {
+    display: none;
+    position: absolute;
+    top: 48px;
+    left: 50%;
+    z-index: 20;
+    width: 140px;
+    margin-left: -70px;
+    border-radius: 0 0 var(--radius) var(--radius);
+    background-color: #fff;
+    box-shadow: var(--shadow);
+}
+
+nav.center li:hover > ul { display: block; }
+
+nav.center li > ul a {
+    display: block;
+    height: 36px;
+    line-height: 36px;
+    font-size: 14px;
+}
+
+/* 1.5 页脚：四栏 */
+#footer-band {
+    margin-top: 30px;
+    background-color: var(--green-main);
+}
+
+#footer-band footer {
+    display: flex;
+    padding: 26px 0;
+}
+
+#footer-band .col { flex: 1; }
+
+#footer-band h4 {
+    margin-bottom: 8px;
+    font-size: 16px;
+    color: var(--ink);
+}
+
+#footer-band li { line-height: 2; }
+
+#footer-band a { color: var(--ink); }
+#footer-band a:hover { color: #fff; }
+
+/* 1.6 版权信息 */
+#copyright {
+    padding: 18px 0 26px;
+    text-align: center;
+    color: var(--ink-weak);
+    font-size: 13px;
+}
+
+#copyright div { display: flex; justify-content: center; align-items: center; }
+
+#copyright img {
+    width: 88px;
+    height: 31px;
+    margin-left: 8px;
+}
+
+#copyright address { font-style: normal; }
+
+/* ---------- 2. 分类页 ---------- */
+
+/* 2.1 面包屑导航 */
+#breadcrumb {
+    margin-top: 14px;
+    padding: 10px 16px;
+    border-radius: var(--radius);
+    background-color: #fff;
+    color: var(--ink-weak);
+    box-shadow: var(--shadow);
+}
+
+#breadcrumb b { color: var(--ink); font-weight: 700; }
+
+/* 2.2 主体两栏：左商品列表 + 右筛选栏 */
+#category-layout {
+    display: flex;
+    align-items: flex-start;
+    margin-top: 16px;
+}
+
+#category-list { flex: 1; min-width: 0; }
+
+#filter {
+    width: 300px;
+    margin-left: 20px;
+    flex-shrink: 0;
+}
+
+/* 2.3 列表工具条：标题 + 计数 + 排序 + 视图切换 */
+#list-toolbar {
+    display: flex;
+    align-items: center;
+    padding: 12px 16px;
+    border-radius: var(--radius);
+    background-color: #fff;
+    box-shadow: var(--shadow);
+}
+
+#list-toolbar h2 {
+    font-size: 20px;
+    color: var(--ink);
+}
+
+#list-toolbar .count { margin-left: 18px; color: var(--ink-weak); }
+
+#list-toolbar select {
+    margin-left: 18px;
+    padding: 4px 8px;
+    border: 1px solid var(--green-line);
+    border-radius: 4px;
+    background-color: var(--page-bg);
+    color: var(--ink);
+    font-size: 13px;
+}
+
+#list-toolbar .view { margin-left: auto; letter-spacing: 6px; font-size: 18px; }
+
+#list-toolbar .view a.on { color: var(--green-bright); }
+
+/* 2.4 商品条目卡：封面 / 信息 / 购买 三块 */
+.book-card {
+    display: flex;
+    margin-top: 16px;
+    padding: 24px;
+    border: 1px solid var(--green-line);
+    border-radius: var(--radius);
+    background-color: #fff;
+    box-shadow: var(--shadow);
+    transition: transform .25s ease, box-shadow .25s ease;
+}
+
+.book-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 20px rgba(47, 83, 69, .16);
+}
+
+.book-card .book-cover {
+    width: 260px;
+    flex-shrink: 0;
+}
+
+.book-card .book-cover img {
+    width: 260px;
+    height: 260px;
+    object-fit: cover;
+    border-radius: 4px;
+}
+
+.book-card .book-info {
+    flex: 1;
+    min-width: 0;
+    padding: 0 24px;
+}
+
+.book-card .book-info h3 {
+    font-size: 19px;
+    line-height: 1.5;
+}
+
+.book-card .book-author {
+    margin: 6px 0 12px;
+    text-align: center;
+    color: var(--ink-weak);
+}
+
+.book-card .book-bar {
+    margin-bottom: 12px;
+    border-radius: 4px;
+    background-color: var(--green-bar);
+    text-align: center;
+    font-weight: 700;
+    color: var(--ink);
+    line-height: 30px;
+}
+
+.book-card .book-desc {
+    color: var(--ink-weak);
+    text-indent: 2em;
+    text-align: justify;
+}
+
+/* 购买区 */
+.book-card .book-buy {
+    width: 250px;
+    flex-shrink: 0;
+    border-left: 1px dashed var(--green-line);
+    padding-left: 24px;
+}
+
+.book-card .book-buy p { margin-bottom: 10px; }
+
+.book-card .price strong {
+    font-size: 20px;
+    color: #dd0158;
+}
+
+.book-card .btn-cart {
+    display: inline-block;
+    margin-top: 6px;
+    padding: 9px 20px;
+    border-radius: 20px;
+    background-color: var(--green-deep);
+    color: #fff;
+    font-size: 15px;
+    transition: background-color .25s ease, transform .25s ease;
+}
+
+.book-card .btn-cart:hover {
+    background-color: var(--green-bright);
+    transform: scale(1.04);
+}
+
+.book-card .stars {
+    margin-top: 14px;
+    text-align: right;
+    color: var(--ink-weak);
+}
+
+.book-card .stars .star {
+    color: var(--gold);
+    font-size: 18px;
+    letter-spacing: 2px;
+}
+
+/* 2.5 分页 */
+#pagination {
+    display: flex;
+    align-items: center;
+    margin-top: 20px;
+}
+
+#pagination a {
+    display: inline-block;
+    min-width: 34px;
+    height: 34px;
+    margin-right: 6px;
+    border: 1px solid var(--green-line);
+    border-radius: 4px;
+    background-color: #fff;
+    line-height: 32px;
+    text-align: center;
+    transition: background-color .25s ease, color .25s ease;
+}
+
+#pagination a:hover,
+#pagination a.on {
+    background-color: var(--green-bright);
+    border-color: var(--green-bright);
+    color: #fff;
+}
+
+/* 2.6 最近浏览：四列网格 */
+#recent-view { margin-top: 26px; }
+
+#recent-view h2 {
+    margin-bottom: 12px;
+    font-size: 20px;
+}
+
+#recent-view .grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 16px;
+}
+
+#recent-view .item {
+    position: relative;
+    padding: 16px;
+    border: 1px solid var(--green-line);
+    border-radius: var(--radius);
+    background-color: #fff;
+    box-shadow: var(--shadow);
+    text-align: center;
+    transition: transform .25s ease;
+}
+
+#recent-view .item:hover { transform: translateY(-3px); }
+
+#recent-view .item img {
+    width: 180px;
+    height: 180px;
+    margin: 0 auto 12px;
+    object-fit: cover;
+    border-radius: 4px;
+}
+
+#recent-view .item h3 { font-size: 16px; line-height: 1.5; }
+
+.mark,
+.mark1 {
+    position: absolute;
+    top: 8px;
+    left: 8px;
+    z-index: 5;
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    line-height: 30px;
+    font-size: 13px;
+    color: #fff;
+}
+
+.mark { background-color: var(--green-bright); }
+
+.mark1 { background-color: #dd0158; }
+
+#recent-view .old-price {
+    color: var(--ink-weak);
+    text-decoration: line-through;
+}
+
+/* 2.7 右侧筛选栏 */
+#filter section {
+    margin-bottom: 16px;
+    padding: 16px;
+    border-radius: var(--radius);
+    background-color: #fff;
+    box-shadow: var(--shadow);
+}
+
+#filter h3 {
+    margin-bottom: 10px;
+    padding-bottom: 8px;
+    border-bottom: 2px solid var(--green-main);
+    font-size: 17px;
+}
+
+#filter li {
+    line-height: 28px;
+    color: var(--ink-weak);
+}
+
+#filter li a { color: var(--ink-weak); }
+#filter li a:hover { color: var(--green-bright); }
+
+/* 筛选项前的小方框（纯 CSS 绘制，不用图标字库） */
+#filter li a::before {
+    content: "";
+    display: inline-block;
+    width: 11px;
+    height: 11px;
+    margin-right: 8px;
+    border: 1px solid var(--green-line);
+    border-radius: 2px;
+    background-color: #fff;
+    vertical-align: -1px;
+    transition: background-color .25s ease;
+}
+
+#filter li a:hover::before { background-color: var(--green-bright); }
+
+#filter .num { color: var(--green-bright); }
+
+#filter .star {
+    color: var(--gold);
+    letter-spacing: 2px;
+}
+
+/* ---------- 3. 首页 index.html ---------- */
+
+/* 3.1 图标字体：图标一律用 FontAwesome 内容码经 ::before 伪元素绘制，
+   字体声明与内容码集中在第 5 层伪类与伪元素层（教材 12.5.1） */
+
+/* 3.2 内容顶部：图书分类占 1 列、横幅占 3 列、用户新闻占 1 列 */
+#main-content-top {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 16px;
+    margin-top: 18px;
+}
+
+#classify { padding: 4px 6px; }
+
+#classify h3 {
+    display: flex;
+    align-items: center;
+    font-size: 17px;
+}
+
+/* 图标字号与间距由第 5 层 [class^="icon"] 统一控制 */
+
+#classify > ul > li {
+    margin-top: 10px;
+    font-weight: 700;
+}
+
+/* 分类下的子类按行换列显示，形成标签墙 */
+#classify ul ul {
+    display: flex;
+    flex-flow: row wrap;
+    margin-top: 4px;
+    font-weight: 400;
+}
+
+#classify ul ul li { margin: 2px 12px 2px 0; font-size: 13px; }
+
+/* 分类链接的颜色与悬停态由第 5 层超链接伪类定义 */
+
+/* 横幅广告：图片铺满三列，序号圆点与配色见第 4 层外观样式 */
+#banner {
+    grid-column-end: span 3;
+    position: relative;
+}
+
+#banner img {
+    width: 100%;
+    height: 400px;
+    border-radius: var(--radius);
+    object-fit: cover;
+}
+
+/* 用户与新闻列：上下两块 */
+#user-news {
+    display: flex;
+    flex-flow: column nowrap;
+    gap: 14px;
+}
+
+#user { text-align: center; }
+
+#user h3 {
+    margin: 8px 0;
+    font-size: 17px;
+}
+
+#user .login { color: var(--ink-weak); }
+
+/* 新人福利 / VIP 会员：只保留排布，颜色与形状由外观层定义，
+   背景过渡与悬停底色由第 6 层按教材 13.4.2 定义 */
+#user .btn-new,
+#user .btn-vip {
+    display: inline-block;
+    margin: 6px 3px 0;
+}
+
+#news li {
+    margin-top: 6px;
+    font-size: 13px;
+}
+
+/* 链接保持行内，项目符号与省略号在外观层用列表属性统一处理 */
+#news li a { color: var(--ink-weak); }
+
+/* 3.3 主要内容：左侧四个栏目占 4 份，右侧边栏占 1 份 */
+#main-content {
+    display: flex;
+    align-items: flex-start;
+    gap: 24px;
+    margin-top: 22px;
+}
+
+#main-content-left {
+    flex: 4;
+    min-width: 0;
+}
+
+#main-content > aside {
+    flex: 1;
+    min-width: 0;
+}
+
+#main-content-left section,
+aside > section { margin-bottom: 24px; }
+
+/* 栏目标题条：图标 + 标题 + 右端查看更多，
+   弹性排布与下边线的取值在第 5 层伪类层按教材定义，这里只补垂直居中 */
+.title { align-items: center; }
+
+.title h3 {
+    display: flex;
+    align-items: center;
+    font-size: 18px;
+}
+
+/* 标题里的图标尺寸与右间距由第 5 层 [class^="icon"] 统一控制 */
+.title h3 span { align-self: center; }
+
+/* 查看更多按钮的外观、尺寸与背景滑动效果在第 6 层按教材 13.4.3 定义，
+   布局层只负责把它推到标题条右端 */
+.title .more { margin-left: auto; }
+
+/* 教材里压住标题下边线的装饰块，本项目用作按钮内的滑动遮罩（见第 6 层） */
+
+/* 三个栏目的图书条目按行排列、不换行，等分左栏宽度 */
+#main-content-left .content {
+    display: flex;
+    flex-flow: row nowrap;
+    gap: 14px;
+    margin-top: 14px;
+}
+
+.content-item {
+    position: relative;
+    flex: 1;
+    min-width: 0;
+    padding: 0 2px;
+}
+
+.content-item img {
+    width: 100%;
+    height: 300px;
+    object-fit: contain;
+}
+
+/* 每条目内部的列排布与标题居中由第 4 层外观样式定义，这里只控制尺寸 */
+.content-item h3 {
+    margin: 10px 0 6px;
+    height: 48px;
+    overflow: hidden;
+    font-size: 15px;
+    line-height: 1.6;
+}
+
+.content-item .price { align-self: flex-start; }
+
+.content-item .old-price {
+    align-self: flex-start;
+    color: var(--ink-weak);
+    text-decoration: line-through;
+}
+
+/* 加入购物车圆形按钮：形状、配色与悬停态在第 5 层按教材 .main-content-cart 定义 */
+
+/* 本周推荐简介文字的显隐、翻转与配色在第 6 层按教材 13.4.3 定义，
+   布局层不再重复设置，避免与 rotateX 动画冲突 */
+
+/* 3.4 右侧边栏 */
+/* 畅销图书的编号伪元素、封面卡片显隐与悬停切换在第 5 层按教材定义，
+   布局层这里只留字号 */
+#best-selling li { font-size: 14px; }
+
+#partner li {
+    margin-top: 6px;
+    font-size: 14px;
+}
+
+/* 合作伙伴链接的颜色与悬停态由第 5 层超链接伪类定义 */
+
+#about .content { margin-top: 12px; }
+
+#about .content img {
+    width: 100%;
+    height: 150px;
+    border-radius: var(--radius);
+    object-fit: cover;
+}
+
+#about .content p {
+    margin-top: 10px;
+    color: var(--ink-weak);
+    font-size: 13px;
+    text-align: justify;
+}
+
+/* ---------- 4. 首页外观样式（教材 11.1.6，P234—236） ---------- */
+
+/* 4.1 文本：全站字体、正文颜色与段落首行缩进。
+   教材把文字色写在 * 上，本项目放到 body，
+   这样按钮、徽标等需要反白的元素仍能从父级继承颜色 */
+* {
+    font-family: "微软雅黑", "Microsoft YaHei", sans-serif;
+    list-style-type: none;
+}
+
+body { color: var(--ink); }
+
+p { text-indent: 2rem; }
+
+/* 商品参数行、作者行不是正文段落，取消缩进 */
+.book-buy p,
+.book-author,
+.book-bar,
+.details { text-indent: 0; }
+
+/* 4.2 页眉：黏性定位固定在页面顶部，通栏铺主绿 */
+#sticky {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    width: 100%;
+}
+
+.full-width { background-color: var(--green-main); }
+
+/* 4.3 站内搜索：白底输入框 + 绿色按钮，按钮文字用暖黄 */
+#search { min-width: 320px; height: 100%; }
+
+#search form {
+    flex-flow: row nowrap;
+    height: 100%;
+    justify-content: center;
+    align-items: center;
+}
+
+#search input[type="search"] {
+    width: 100%;
+    height: 40%;
+    border: 1px solid #fff;
+    background-color: #fff;
+    font-size: 1.1rem;
+}
+
+#search input[type="submit"] {
+    width: auto;
+    height: 40%;
+    padding: 0 18px;
+    border: 1px solid #fff;
+    background-color: var(--green-bright);
+    color: hsl(40, 95%, 70%);
+    font-size: 1.1rem;
+}
+
+/* 4.4 导航菜单：淡绿底，选中项与悬停换成强调绿 */
+nav { background-color: var(--green-pale); }
+
+/* 4.5 内容顶部三块：半透明绿底，与纯白页面底色区分出区块 */
+#classify { background-color: var(--panel); }
+
+#banner { background-color: var(--panel); }
+
+/* 横幅广告：dl 按列排布，dt 用 order 移到图片下方，超链接做成圆形序号 */
+#banner dl { display: flex; flex-flow: column; }
+
+#banner dt {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    order: 1;
+}
+
+#banner dt a {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    width: 24px;
+    height: 24px;
+    margin: 8px 6px;
+    padding: 0 0 1px;
+    border-radius: 50%;
+    background-color: var(--green-bright);
+    color: #fff;
+    font-size: .8rem;
+    text-decoration: none;
+    transition: background-color .25s ease, transform .25s ease;
+}
+
+/* 效果图把当前一幅做成深绿，其余为强调绿，用 .current 标记当前幅 */
+#banner dt a:hover { transform: scale(1.15); }
+
+#banner dt a.current,
+#banner dt a.current:hover {
+    background-color: var(--green-deep);
+    color: #fff;
+    transform: none;
+}
+
+/* 用户新闻：日期时间、登录注册与两个红色圆形胶囊按钮 */
+#user-news { background-color: var(--panel); padding: 12px; }
+
+#user div { line-height: 3rem; }
+
+#date-time { font-size: .9rem; }
+
+#user .btn-new,
+#user .btn-vip {
+    padding: 3px 12px;
+    border-radius: 50%;
+    background-color: var(--red);
+    color: #fff;
+    font-size: .8rem;
+}
+
+/* 叮叮快报标题条 */
+#news h4 {
+    margin: 12px 0;
+    padding: 3px 0;
+    background-color: var(--green-bright);
+    color: #fff;
+    text-align: center;
+}
+
+/* 新闻列表：项目符号用素材 bullet.png，超出宽度用省略号替代 */
+#news li {
+    max-width: 240px;
+    list-style-image: url(images/bullet.png);
+    list-style-position: inside;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+/* 4.6 主要内容左栏 */
+#main-content-left { background-color: var(--panel); }
+
+/* 封面图四周留白补成白底，形成效果图上的白色卡片 */
+.content-item img { background-color: #fff; }
+
+/* 最近新书、最近促销徽标：圆形，绝对定位在条目左上角。
+   限定在首页左栏，分类页的徽标沿用作业 6 的取值 */
+#main-content-left .mark,
+#main-content-left .mark1 {
+    top: 5px;
+    left: 5px;
+    z-index: 1;
+    width: auto;
+    height: auto;
+    min-width: 36px;
+    min-height: 35px;
+    padding: 6px 0 0 2px;
+    border-radius: 50%;
+    box-sizing: border-box;
+    line-height: normal;
+    font-size: 1rem;
+    text-align: center;
+    color: #fff;
+}
+
+#main-content-left .mark { background-color: var(--green-deep); }
+
+#main-content-left .mark1 { background-color: var(--red); }
+
+/* 三个栏目的条目内部按列显示：封面与标题居中，价格与购物车靠左/靠右 */
+.description,
+.recommend-description,
+.new-description {
+    display: flex;
+    flex-flow: column;
+    align-items: center;
+    position: relative;
+    padding: 5px;
+}
+
+.description h3,
+.recommend-description h3,
+.new-description h3 {
+    align-self: center;
+    margin: 10px 0;
+    text-align: center;
+}
+
+/* 价格与原价靠左；购物车按钮靠右，由第 5 层 .main-content-cart 控制 */
+.description .price,
+.description .old-price,
+.recommend-description .price,
+.new-description .price { align-self: flex-start; }
+
+/* 4.7 右边边栏与版权信息：同样使用半透明绿底 */
+#main-content > aside { background-color: var(--panel); }
+
+#copyright {
+    background-color: var(--panel);
+    padding: 18px 0;
+}
+
+/* 效果图上的通讯地址为斜体，取消公共层的正常体 */
+#copyright address { font-style: italic; }
+
+/* ---------- 5. 首页伪类与伪元素样式（教材 12.5，P249—252） ---------- */
+
+/* 5.1 栏目图标：图标字体与 ::before 内容码。
+   教材写作 :before，与 ::before 等价，本项目统一用双冒号 */
+@font-face {
+    font-family: 'FontAwesome';
+    src: url('fonts/fontawesome-webfont.woff2') format('woff2'),
+         url('fonts/fontawesome-webfont.woff') format('woff'),
+         url('fonts/fontawesome-webfont.ttf') format('truetype');
+    font-weight: normal;
+    font-style: normal;
+}
+
+/* 凡类名以 icon 开头的空元素都由图标字体绘制，靠左与标题文字排成一行。
+   line-height 收为 1，避免继承正文 1.7 的行高把标题条撑高 */
+[class^="icon"] {
+    font-family: FontAwesome;
+    display: flex;
+    align-items: center;
+    float: left;
+    margin-right: .5rem;
+    font-size: 1.5rem;
+    line-height: 1;
+    font-weight: normal;
+    font-style: normal;
+    color: hsl(85, 55%, 40%);
+}
+
+.icon-book::before     { content: "\f02d"; }  /* 书本：本周推荐 */
+.icon-new::before      { content: "\f044"; }  /* 铅笔：最近新书 */
+.icon-classify::before { content: "\f022"; }  /* 清单：图书分类 */
+.icon-sale::before     { content: "\f295"; }  /* 百分号：最近促销 */
+.icon-sell::before     { content: "\f073"; }  /* 日历：畅销图书 */
+.icon-partner::before  { content: "\f2b5"; }  /* 握手：合作伙伴 */
+.icon-about::before    { content: "\f143"; }  /* 广播：关于书店 */
+.icon-contact::before  { content: "\f199"; }  /* 电话：客户服务，在 contact.html 上 */
+.icon-cart::before     { content: "\f07a"; }  /* 购物车 */
+
+/* 栏目标题条：主绿细下边线，标题与"查看更多"两端散开 */
+.title {
+    display: flex;
+    justify-content: space-between;
+    padding-bottom: 1px;
+    border-bottom: hsl(85, 55%, 50%) solid 1px;
+    margin-bottom: .6rem;
+}
+
+/* 5.2 通用超链接伪类：全站链接悬停换成强调绿 */
+a:hover { color: hsl(85, 55%, 50%); }
+
+/* 5.3 图书分类和合作伙伴超链接伪类：平时深绿，悬停换成强调绿 */
+#partner { margin: 20px 0; }
+
+#classify li a,
+#partner li a {
+    text-decoration: none;
+    color: hsl(150, 40%, 30%);
+}
+
+#classify a:hover,
+#partner a:hover {
+    text-decoration: none;
+    color: hsl(85, 55%, 50%);
+}
+
+#classify ul { margin: .4rem; }
+
+/* 5.4 本周推荐、最近新书、最近促销单元内容购物车超链接伪类。
+   图标外包一层 .main-content-cart 做圆形按钮；
+   教材用 padding 撑出圆形，本项目改为弹性居中加 min-width/min-height，
+   圆内图标居中且不会被撑成椭圆 */
+.main-content-cart .icon-cart { font-size: 1rem; }
+
+.main-content-cart {
+    align-self: flex-end;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 34px;
+    min-height: 34px;
+    margin-top: 10px;
+    border-radius: 50%;
+    background-color: hsla(85, 55%, 50%, .4);
+    cursor: pointer;
+    /* 背景过渡时长在第 6 层按教材 .main-content-cart 定义 */
+}
+
+.main-content-cart:hover { background-color: hsl(150, 40%, 30%); }
+
+.main-content-cart:hover .icon-cart { color: hsl(0, 0%, 100%); }
+
+/* 5.5 畅销图书：编号用计数器加 ::before 伪元素，悬停时隐去标题行、展开封面卡片 */
+#best-selling { margin-bottom: 10px; }
+
+/* 计数器在 ul 上归零，保证编号从 1 开始且不受页面上其他列表影响 */
+#best-selling ul {
+    margin-top: 1rem;
+    counter-reset: listxh;
+}
+
+#best-selling li::before {
+    content: counter(listxh);
+    float: left;
+    padding: 2px 6px;
+    background: hsl(85, 55%, 50%);
+    color: hsl(0, 0%, 100%);
+    margin-right: 5px;
+    vertical-align: top;
+}
+
+/* 内容较多时，溢出部分隐藏，不换行，溢出部分用省略号替代 */
+#best-selling li {
+    counter-increment: listxh;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    margin-top: 8px;
+    border-bottom: hsl(0, 0%, 80%) dashed 1px;
+    max-width: 230px;
+}
+
+.p-img img {
+    width: 80px;
+    height: 80px;
+}
+
+#best-selling .curr .p-img { float: left; }
+
+#best-selling .curr .p-name strong {
+    color: hsl(0, 100%, 50%);
+    font-size: 1rem;
+}
+
+#best-selling .curr .p-name del { font-size: 1rem; }
+
+/* 封面卡片默认收起，overflow 让它把浮动的封面图包起来 */
+#best-selling .curr {
+    display: none;
+    overflow: hidden;
+}
+
+#best-selling a {
+    color: hsl(0, 0%, 0%);
+    text-decoration: none;
+    font-size: 1rem;
+}
+
+#best-selling li:hover {
+    text-shadow: 1px 4px 4px hsl(85, 55%, 50%);
+    white-space: normal;
+}
+
+#best-selling li:hover .selling { display: none; }
+
+#best-selling li:hover .curr { display: block; }
+
+/* ---------- 6. 首页变换、过渡与响应式样式（教材 13.4—13.5，P267—270） ---------- */
+
+/* 6.1 页眉购物车：悬停展开下拉清单（教材 13.4.1，图 13.8）。
+   教材的这套取值只针对首页页眉，本项目用 #cart-position 限定作用范围，
+   分类页页眉（无 li 包裹）继续用第 1 层的通用卡片 */
+#cart-position { position: relative; }
+
+#cart-position .cart-head { text-decoration: none; }
+
+/* 购物车图标放大到 2rem，与效果图上的大号图标一致 */
+#cart-position .cart-head .icon-cart { font-size: 2rem; margin: 5px 0; }
+
+/* 数量角标：白底红字圆形 */
+#cart-position .cart-head sup {
+    color: hsl(0, 100%, 50%);
+    background-color: hsl(0, 100%, 100%);
+    border-radius: 50%;
+    padding: 1px 6px 2px 5px;
+}
+
+#cart-position .cart-head:hover sup { color: hsl(150, 40%, 30%); }
+
+/* 教材写作 #cart li:hover ul，本项目下拉列表带 id，用 #cart-position:hover 触发 */
+#cart-position:hover #dropdown-cart { display: block; }
+
+#cart-position #dropdown-cart {
+    display: none;
+    position: absolute;
+    left: -175%;
+    top: 160%;
+    z-index: 100;
+    width: 400%;
+    min-width: 180px;
+    max-width: 200px;
+    padding: 10px 0;
+    border: 1px solid hsl(85, 55%, 50%);
+    background-color: hsl(0, 50%, 100%);
+    font-size: 1rem;
+}
+
+#cart-position #dropdown-cart li {
+    display: flex;
+    flex-flow: row nowrap;
+    padding: 0 6px;
+}
+
+#cart-position #dropdown-cart li .cart-thumb { flex: 1; }
+
+#cart-position #dropdown-cart li .cart-title { flex: 2; }
+
+/* 去购物车按钮居中显示，底色带过渡 */
+#cart-position #dropdown-cart #btn-cart { justify-content: center; }
+
+#cart-position #dropdown-cart #btn-cart a {
+    background-color: hsl(85, 55%, 50%);
+    color: hsl(0, 100%, 100%);
+    padding: 6px 12px;
+    font-size: .8rem;
+    border-radius: 100%;
+    transition: background-color linear .5s;
+}
+
+#cart-position #dropdown-cart #btn-cart a:hover { background-color: hsl(0, 100%, 50%); }
+
+/* 6.2 过渡（教材 13.4.2，P267—268） */
+/* 导航菜单背景过渡 */
+nav ul a { transition: background-color .5s linear; }
+
+/* 用户栏目的新人福利与 VIP 会员按钮：背景过渡 + 悬停换底色 */
+#user .btn-new,
+#user .btn-vip { transition: background-color linear .5s; }
+
+#user .btn-new:hover,
+#user .btn-vip:hover { background-color: hsl(85, 55%, 50%); }
+
+/* 本周推荐、最近新书、最近促销单元里的购物车按钮背景过渡 */
+.main-content-cart { transition: background-color linear .5s; }
+
+/* 畅销图书列表项的文字阴影过渡 */
+#best-selling li { transition: text-shadow 1s linear; }
+
+/* 6.3 动画（教材 13.4.3，P268） */
+/* 1) 本周推荐：简介面板绕底边翻转，悬停时封面隐去、面板落下 */
+.recommend-description {
+    perspective: 800px;
+    /* z-index:0 让本层自成层叠上下文，负值的翻板不会被左栏底色盖住 */
+    z-index: 0;
+}
+
+.recommend-description .description-text {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    z-index: -1;
+    visibility: hidden;
+    overflow: hidden;
+    transform-origin: center bottom;
+    transform: rotateX(90deg);
+    transition: background linear 1s, transform linear 1s;
+}
+
+.recommend-description .description-text p {
+    color: hsl(0, 100%, 100%);
+    padding: 18px 12px 18px 14px;
+    font-size: 1rem;
+    text-align: justify;
+}
+
+.recommend-description:hover img { visibility: hidden; }
+
+.recommend-description:hover .description-text {
+    visibility: visible;
+    background-color: hsl(85, 55%, 50%);
+    transform: rotateX(0deg);
+}
+
+/* 2) 最近新书：封面绕竖轴转一圈 */
+.new-description { perspective: 800px; }
+
+.new-description:hover img {
+    transform: rotateY(360deg);
+    transition: 2s;
+}
+
+/* 最近促销：悬停补一圈绿色边框 */
+.description:hover { border: 1px solid hsl(85, 55%, 50%); }
+
+/* 3) 背景滑动：遮罩从按钮上方滑过（教材 13.4.3，P268） */
+.title-cover {
+    position: absolute;
+    top: -100%;
+    width: 100%;
+    height: 100%;
+    background-color: hsla(150, 40%, 30%, .2);
+}
+
+/* 教材选择器为 .title a，本项目标题条里只有查看更多是链接，写成 .more 更明确 */
+.title .more {
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 30px;
+    min-width: 120px;
+    padding-bottom: 2px;
+    background: hsl(85, 55%, 50%);
+    color: hsl(0, 0%, 100%);
+    text-decoration: none;
+}
+
+.title .more:hover .title-cover {
+    transition: .5s linear;
+    transform: translateY(100%);
+}
+
+/* 6.4 响应式（教材 13.5，P269—270） */
+/* 屏幕宽度小于或等于 720px 逻辑分辨率 */
+@media screen and (max-width: 720px) {
+    /* 布局层把容器宽度写死为 1440px，断点内先解除，后面的网格才会真正生效 */
+    body { min-width: 0; }
+
+    .center {
+        width: auto;
+        margin-left: 12px;
+        margin-right: 12px;
+    }
+
+    /* 页眉显示两行，Logo 和购物车占一行，站内搜索占一行。
+       页眉在作业 7 是弹性布局，这里按教材换成网格并现场指派区域 */
+    #page-top {
+        display: grid;
+        height: auto;
+        grid-template-columns: repeat(5, 1fr);
+        grid-template-areas:
+            "lg lg lg cr cr"
+            "sr sr sr sr sr";
+    }
+
+    #logo { grid-area: lg; width: auto; }
+
+    #cart { grid-area: cr; }
+
+    /* 站内搜索单独显示一行，高度为 100% */
+    #search {
+        grid-area: sr;
+        width: 100%;
+        min-width: 0;
+    }
+
+    #search form { height: 44px; }
+
+    #search input[type="search"],
+    #search input[type="submit"] { height: 100%; }
+
+    #search input[type="search"] {
+        flex: 1;
+        width: auto;
+    }
+
+    /* 内容顶部显示两行，图书分类和用户新闻占一行，横幅广告占一行 */
+    #main-content-top {
+        grid-template-columns: repeat(2, 1fr);
+        grid-template-rows: repeat(2, minmax(50px, auto));
+    }
+
+    #classify { grid-row: 1 / 2; grid-column: 1 / 2; }
+
+    #user-news { grid-row: 1 / 2; grid-column: 2 / 3; }
+
+    #banner { grid-row: 2 / 3; grid-column: 1 / 3; }
+
+    /* 教材未列出：横幅图在布局层写死 400px 高，窄屏下改为按比例缩放，否则封面被裁 */
+    #banner img { height: auto; }
+
+    /* 本周推荐、最近新书、最近促销的内容单元可以换行，每行显示两项 */
+    #main-content-left .content { flex-flow: row wrap; }
+
+    .content-item {
+        flex-basis: calc(50% - 14px);
+        max-width: 50%;
+    }
+}
+
+/* 屏幕宽度小于或等于 360px 逻辑分辨率 */
+@media screen and (max-width: 360px) {
+    /* 顶部广告不显示 */
+    #top-advert { display: none; }
+
+    /* 页眉显示 3 行，Logo、购物车、站内搜索各占一行 */
+    #page-top {
+        grid-template-columns: 1fr;
+        grid-template-areas:
+            "lg"
+            "cr"
+            "sr";
+    }
+
+    /* 菜单项字号正常大小，显示在一行上 */
+    nav.center > ul > li > a { font-size: 100%; }
+
+    /* 页眉和导航菜单不再固定页面顶部 */
+    #sticky { position: relative; }
+
+    /* 内容顶部显示 3 行，图书分类、用户新闻、横幅广告各占一行 */
+    #main-content-top {
+        grid-template-columns: repeat(1, 1fr);
+        grid-template-rows: repeat(3, minmax(50px, auto));
+    }
+
+    #classify { grid-row: 1 / 2; grid-column: 1 / 2; }
+
+    #user-news { grid-row: 2 / 3; grid-column: 1 / 2; }
+
+    #banner { grid-row: 3 / 4; grid-column: 1 / 2; }
+
+    /* 本周推荐、最近新书、最近促销的内容单元每行显示一项 */
+    .content-item {
+        flex-basis: 100%;
+        max-width: 100%;
+    }
+
+    /* 教材未列出：窄屏下左右两栏改为上下排列，右侧边栏不再被挤成一条 */
+    #main-content { flex-flow: column nowrap; }
+
+    #main-content > aside { width: 100%; }
+
+    #copyright { text-align: center; }
+}
+
+/* 屏幕宽度小于或等于 320px 逻辑分辨率 */
+@media screen and (max-width: 320px) {
+    /* 菜单项字号缩小，显示在一行上 */
+    nav.center > ul > li > a { font-size: 95%; }
+}
+
+/* ---------- 7. 模板与子页面（教材 14.2—14.3 节） ---------- */
+
+/* 7.1 面包屑导航：template.html 与各子页面共用（教材 14.2） */
+.crumb-nav {
+    margin: 1px 0;
+    padding: 6px 12px;
+    font-size: 1rem;
+    background-color: hsla(85, 60%, 60%, .1);
+}
+
+.crumb-nav a {
+    font-size: 1em;
+    color: hsl(150, 40%, 30%);
+    text-decoration: none;
+}
+
+.crumb-nav a:hover { color: hsl(85, 55%, 50%); }
+
+/* 7.2 图书分类 category.html（教材 14.3.1，图 14.2） */
+.short ul { display: flex; flex-flow: row nowrap; }
+.short ul li { padding: 6px 12px; }
+
+.icon-sort1::before { content: "\f00a"; }
+.icon-sort2::before { content: "\f00b"; }
+
+.book { border: 1px solid hsl(85, 55%, 50%); padding: 12px; margin: 6px 0; }
+.book, .book-body { display: flex; flex-flow: row wrap; }
+.book-left { flex: 1; }
+.book-body { flex: 2; }
+.col1 { flex: 2; height: 100%; margin: 0 12px; display: flex; flex-flow: column; justify-content: space-around; align-items: center; }
+.col2 { flex: 1; display: flex; flex-flow: column; }
+.col1 h3, .col1 h4, .col1 h5 { text-align: center; margin-bottom: 18px; }
+.col1 h4 { background-color: hsla(85, 55%, 50%, .4); color: hsl(150, 40%, 30%); padding: 6px; border-radius: 20px; }
+.col2 .btn-cart { background-color: hsl(150, 40%, 30%); color: hsl(0, 100%, 100%); padding: 6px 12px; border-radius: 20px; }
+.col2 .btn-cart .icon-cart { color: hsl(0, 100%, 100%); }
+
+.icon-star::before { content: "\f005"; }
+.icon-star { font-size: 1rem; color: hsl(40, 95%, 70%); }
+
+.checkbox, .rating li { margin: 12px; }
+.checkbox li, .rating li { margin: 6px 0; }
+.pagination { display: flex; flex-flow: row nowrap; margin: 6px 0; }
+.pagination li { margin: 1px; background-color: hsla(85, 55%, 50%, .4); }
+.pagination-center { display: flex; justify-content: center; align-items: center; width: 30px; height: 30px; text-align: center; }
+#browser { margin-top: 18px; }
+#browser .content { margin-top: 6px; }
+.styled:checked { outline: hsl(85, 55%, 50%) 1px solid; }
+.styled:checked + label { color: hsl(85, 55%, 50%); }
+
+/* 教材印出的样式没有给封面定尺寸，cover.jpg 原图 1300×1536 会撑破左栏，
+   按图 14.2 与效果图补一条：封面随左栏宽度缩放 */
+.book-left img { width: 100%; }
+
+/* 图 14.2 与效果图里“编辑推荐”条铺满整列，教材的 align-items:center 会让它收缩 */
+.col1 h4 { align-self: stretch; }
+
+/* 图 14.2 里“加入购物车”按钮只包住图标与文字 */
+.col2 .btn-cart { align-self: flex-start; }
+
+/* 7.3 电子书 ebook.html（教材 14.3.2，图 14.3） */
+.list ul { display: grid; grid-template-columns: repeat(3, 1fr); }
+.list ul li { border: hsl(85, 55%, 50%) 1px solid; margin: 6px; }
+#ulcart { display: grid; margin: 12px 6px; }
+/* 加 display:flex，让浮动在里面的购物车图标由图标自己撑开盒子，div 不塌陷 */
+#ulcart div { justify-self: center; display: flex; }
+#ulcart div .icon-cart { font-size: 2rem; }
+#ulcart ul { margin-top: 6px; }
+.list-title { display: flex; flex-flow: row wrap; background-color: hsl(85, 55%, 50%); }
+.list-title span { color: hsl(0, 100%, 100%); flex: 1; text-align: center; padding: 6px; }
+.list-record { display: flex; flex-flow: row wrap; }
+.list-record span { color: hsl(85, 55%, 50%); flex: 1; border: hsl(85, 55%, 50%) 1px solid; margin: 1px; display: flex; justify-content: center; align-items: center; }
+
+/* 7.4 客户服务 contact.html（教材 14.3.3）
+   取值照教材，类名用 contact1.html 原来的 from-* 写法。
+   教材印的是 .contact-form（虚线边框）和 .form-subtitle（绿色标题条），
+   这里对应到 from-* 的写法：虚线边框给 fieldset(.from-subtitle)，
+   绿色标题条给 legend，与图 14.4、客户服务页效果图一致 */
+#main-content-left .details { padding: 10px; }
+#contact { font-size: 1.1rem; margin: 0 10px; }
+.from-subtitle { border: hsl(85, 55%, 50%) 1px dashed; }
+.from-subtitle legend { background: hsl(85, 55%, 50%); color: hsl(0, 0%, 100%); padding: 2px 5px; }
+.contact-input { width: 300px; border: hsl(0, 0%, 80%) 1px solid; }
+.from-now { padding: 2px 10px; font-size: 1rem; }
+.from-row-button { margin: 5px; }
+.send { color: hsl(0, 0%, 100%); height: 30px; width: 60px; text-align: center; background-color: hsl(85, 55%, 50%); border: 0; font-size: 1rem; }
+#message { visibility: hidden; }
+#submitmessage { padding: 12px; font-size: 1rem; }
+
+/* 7.5 关于我们 about.html（教材 14.3.4） */
+#about-img { margin-bottom: 12px; }
+/* 教材未列出，按效果图补，避免 800px 原图溢出左栏 */
+#about-img img { width: 100%; }
+#advantage div { display: flex; flex-flow: row wrap; margin: 12px 6px; }
+#advantage div h4 { flex: 1; }
+#advantage div meter { flex: 5; }
+#team { display: flex; flex-flow: row wrap; }
+#team div { width: 25%; display: flex; flex-flow: column nowrap; justify-content: center; align-items: center; }
+/* 教材未列出，team.png 原图 380px 会溢出 25% 的列 */
+#team img { width: 100%; }
+
+/* 7.6 详细内容 details.html（教材 14.3.5，图 14.6） */
+.title-bar { display: flex; flex-flow: row wrap; justify-content: flex-end; }
+.information { display: flex; flex-flow: row wrap; margin: 12px; }
+.information-cover { flex: 1; margin-right: 12px; }
+.information-title { flex: 2; }
+.information-content p { border: hsl(85, 55%, 40%) 1px solid; border-radius: 6px; margin: 12px 0; padding: 12px; }
+.information-title h3 { text-align: center; margin: 12px; }
+.information-title li { margin: 12px; }
+.information-title div { display: flex; flex-flow: row wrap; justify-content: center; }
+/* 教材印作 .information-context，HTML 里没有这个类名，按图 14.6 与效果图改成 .information-content */
+.information-content div { display: flex; flex-flow: row wrap; justify-content: space-between; }
+.read { margin: 0 auto; background-color: hsl(85, 55%, 50%); color: hsl(0, 100%, 100%); padding: 6px 36px; border-radius: 10px; }
+.read:hover { color: hsl(0, 100%, 100%); }
+/* 教材未列出，cover.jpg 原图 1300×1536 会撑破左栏 */
+.information-cover img { width: 100%; }
+
+/* 7.7 购物车 cart.html（教材 14.3.6） */
+.cart-table h3 { margin: 1rem 0; }
+.cart-table table { font-size: 1.2rem; width: 100%; border-collapse: collapse; margin: 10px 0; }
+.cart-table tr, .cart-table td { border: 1px solid hsl(85, 55%, 50%); }
+.cart-table td h4 { font-size: 1rem; }
+.cart-table img { width: 60px; height: 60px; }
+.cart-table td:first-child { text-align: center; }
+.cart-table td:nth-child(5), .cart-table td:nth-child(4), .cart-table td:nth-child(3) { text-align: right; padding-right: 5px; }
+.cart-table tr:last-child a { font-size: 1.1rem; text-decoration: none; margin-left: 20px; }
+.cart-table tr:first-child, .cart-table tr:last-child { background-color: hsl(85, 55%, 50%); line-height: 40px; text-align: center; }
+
+/* 7.8 试读 read.html（教材 14.3 未单列，按素材包的试读页效果图补齐） */
+#read-book h4 { text-align: center; margin: 12px 0 6px; }
+#read-book .read-author { text-align: center; }
+#read-book li { margin: 6px 0; }
+
+/* 7.9 子页面的断点（教材各页内部样式里的媒体查询，集中写在外部样式表里） */
+@media screen and (max-width: 720px) {
+    .book-body { flex-flow: column wrap; }
+    .book-left img { height: 50%; }
+    .information { flex-flow: column wrap; }
+}
+
+@media screen and (max-width: 360px) {
+    .book { flex-flow: column wrap; }
+    .list ul { grid-template-columns: 1fr; }
+    #team div { width: 50%; }
+}
+
+/* ---------- 8. JavaScript 特效配套样式 ---------- */
+/* 8.1 详细内容页的分享条：百度分享插件已停服，改为自编的分享链接 */
+.share-box { display: flex; flex-flow: row wrap; align-items: center; }
+.share-label { font-size: 1rem; }
+.share-btn { display: inline-block; margin-left: 6px; padding: 2px 10px; border-radius: 12px; font-size: .9rem; text-decoration: none; color: hsl(150, 40%, 30%); background-color: hsla(85, 55%, 50%, .4); }
+.share-btn:hover { background-color: hsl(85, 55%, 50%); color: hsl(0, 0%, 100%); }
+.copy-tip { margin-left: 8px; font-size: .9rem; color: hsl(150, 40%, 30%); }
+
+/* 8.2 购物车页：数量增减按钮与合计 */
+.cart-table td.qty-cell { text-align: center; }
+.qty-btn { width: 24px; height: 24px; padding: 0; line-height: 20px; text-align: center; cursor: pointer; border: 1px solid hsl(85, 55%, 50%); border-radius: 4px; background-color: hsl(0, 0%, 100%); color: hsl(150, 40%, 30%); }
+.qty-btn:hover { background-color: hsl(85, 55%, 50%); color: hsl(0, 0%, 100%); }
+.qty-num { display: inline-block; min-width: 30px; text-align: center; }
+.cart-table td.subtotal { font-weight: bold; }
+#cart-count, #cart-total { font-weight: bold; }
+
+/* 8.3 客户服务页：留言提交提示与字数统计 */
+#submitmessage { background-color: hsla(85, 60%, 60%, .15); border: 1px solid hsl(85, 55%, 50%); border-radius: 6px; color: hsl(150, 40%, 25%); }
+.content-count { margin-left: 8px; font-size: .9rem; color: hsl(150, 40%, 30%); }
